@@ -1,7 +1,6 @@
 # CC and LD variables (change for newer Macs)
-CC=gcc
-LD=ld
-
+CC=x86_64-linux-gnu-gcc
+LD=x86_64-linux-gnu-ld
 OVMF=/usr/share/ovmf/OVMF.fd
 
 BOOT=boot.img
