@@ -20,3 +20,5 @@
 #define X86_LAPIC_TIMER_DIVIDE	0x3EU
 
 void x86_lapic_enable(void);
+void x86_lapic_write(uint32_t offset, uint32_t value);
+uint32_t x86_lapic_read(uint32_t offset);

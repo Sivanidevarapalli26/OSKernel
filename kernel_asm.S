@@ -56,6 +56,7 @@ timer_apic:
 	cli
 	SAVE_REGS
 	/* TODO: Do something here */
+    call timer_apic_func
 	RESTORE_REGS
 	sti
 	iretq

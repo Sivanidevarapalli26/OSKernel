@@ -27,7 +27,7 @@ cpuid(uint32_t level, uint32_t *eax_out, uint32_t *ebx_out,
 	*edx_out = edx_;
 }
 
-static inline uint32_t
+uint32_t
 x86_lapic_read(uint32_t offset)
 {
 	if (lapic_base == X86_LAPIC_X2APIC) {
@@ -55,7 +55,7 @@ x86_x2apic_barrier(void)
 					   "memory");
 }
 
-static inline void
+void
 x86_lapic_write(uint32_t offset, uint32_t value)
 {
 	if (lapic_base == X86_LAPIC_X2APIC) {

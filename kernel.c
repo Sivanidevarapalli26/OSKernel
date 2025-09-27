@@ -9,6 +9,14 @@
 #include <apic.h>
 #include <printf.h>
 
+#define x86_MSR_APIC_LVT_MASKED         (1u << 16)
+#define x86_MSR_APIC_LVT_PERIODIC       (1u << 17)   /* periodic mode */
+
+#define x86_TIMER_VEC 0xFE    /* not from 0-31 and 255(spurious) */
+
+#define DIVIDE_128     0x0A  /* divide config for 128 = 1010 */
+#define COUNT     4194304u
+
 /* page alignment */
 static inline uint64_t page_align(uint64_t x) { 
     return (x + 4095) & ~4095ULL;
@@ -84,10 +92,30 @@ struct region_descriptor {
 /* ASM stubs from kernel_asm.S */
 extern void default_trap(void);
 extern void amd64_lidt(struct region_descriptor *rd);
+extern void timer_apic(void);
 
 void default_trap_func(void) {
     printf("CPU Exception/Trap raised.\nHalting now..\n");
     while(1) { asm volatile("hlt"); }
+}
+
+void timer_apic_func(void){
+    printf("Timer!\n");
+    x86_lapic_write(X86_LAPIC_EOI, 0);
+}
+
+/* Initializing LAPIC timer */
+void timer_apic_init(void){
+    x86_lapic_enable();
+
+    x86_fillgate(x86_TIMER_VEC, (void*)timer_apic, 0);
+
+    x86_lapic_write(X86_LAPIC_TIMER_DIVIDE, DIVIDE_128);
+    x86_lapic_write(X86_LAPIC_TIMER_INIT,   COUNT);
+
+    unsigned int lvt;
+    lvt  = (unsigned int)x86_TIMER_VEC | x86_MSR_APIC_LVT_PERIODIC;
+    x86_lapic_write(X86_LAPIC_TIMER, lvt);
 }
 
 /* Multiboot2 header */
@@ -202,6 +230,11 @@ void kernel_start(struct multiboot_info *info, void *free_mem_base)
 
     /* For 2.2 exception message */
     //*((volatile char *)0xFFFFFFFFFFFFFFFFULL) = 0;
+
+    printf("Local APIC timer(periodic) is being initialized.... \n");
+    timer_apic_init();
+
+    asm volatile("sti"); /* Interrupts are enabled */
 
 	while (1) {} /* Never return! */
 }
