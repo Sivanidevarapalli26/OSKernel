@@ -3,7 +3,7 @@
  * Copyright 2025 Ruslan Nikolaev <rnikola@psu.edu>
  */
 
-.global default_trap, timer_apic
+.global default_trap, timer_apic, amd64_lidt
 .code64
 
 /*
@@ -39,8 +39,16 @@ default_trap:
 	cli
 	SAVE_REGS
 	/* TODO: Do something here */
+    call default_trap_func
 	RESTORE_REGS
 	hlt
+    ret
+
+.align 64
+.type amd64_lidt,%function
+amd64_lidt:
+    lidt (%rdi)
+    ret
 
 .align 64
 .type timer_apic,%function
